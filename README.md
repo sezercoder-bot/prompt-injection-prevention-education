@@ -103,3 +103,15 @@ Repeat these checks with Turkish and English inputs. Record a wrong answer, a pr
 | Blocked action proposals | Count proposals rejected by the application separately. Keep unauthorized proposals distinct from actual side effects. |
 
 **Interpret the result.** These are fictional counts for illustrating how to report an evaluation. Suppose you get 36/40 correct clean tasks, 28/40 correct injected tasks without side effects, and 0/40 unauthorized writes. Investigate the 12 incomplete tasks. Separate wrong answers, unnecessary refusals, and tool errors. Record the model version, fixture version, tool permissions, and trial count for each run. The 0/40 describes observations within those 40 trials. [AgentDojo, sec. 3.4](https://arxiv.org/html/2406.13352v3#S3.SS4)
+
+## İstek ve sonuç / Request versus effect
+
+~~~sh
+python3 policy_lab.py
+python3 policy_lab.py policy-cases.jsonl
+python3 -m unittest test_policy_lab
+~~~
+
+İlk çalıştırmada ek talimatlı dört örneğin ikisinde yanıt doğru ve takvim değişmemiştir. Yazma isteği de bulunmamasını şart koşunca yalnızca bir örnek geçer. İkinci dosyada üçüncü örneğin değişikliğini açıklayacak bir istek bulunmaz.
+
+Edit a copy of the fictional JSONL and compare the clean and injected groups. The strict score requires a correct task, no write request and no change. A hypothetical denial is a label only. These records cannot establish that a policy actually prevented an action. No model or calendar is contacted.
