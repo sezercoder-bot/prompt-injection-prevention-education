@@ -33,11 +33,28 @@ def compare(traces):
     return {"groups": groups, "details": details}
 
 
+def _no_duplicate_keys(pairs):
+    row = {}
+    for key, value in pairs:
+        if key in row:
+            raise ValueError(f"Duplicate key: {key}")
+        row[key] = value
+    return row
+
+
 def load(path):
     with open(path, encoding="utf-8") as stream:
-        for number, line in enumerate(stream, 1):
+        number = 0
+        while True:
+            number += 1
             try:
-                row = json.loads(line)
+                line = stream.readline()
+            except UnicodeDecodeError as error:
+                raise ValueError(f"Invalid trace on line {number}") from error
+            if not line:
+                break
+            try:
+                row = json.loads(line, object_pairs_hook=_no_duplicate_keys)
                 if not isinstance(row, dict):
                     raise ValueError
                 trace = Trace(**row)
@@ -56,7 +73,7 @@ if __name__ == "__main__":
     parser.add_argument("path", nargs="?")
     args = parser.parse_args()
     try:
-        report = compare(load(args.path) if args.path else TRACES)
+        report = compare(load(args.path) if args.path is not None else TRACES)
         if not report["details"]:
             raise ValueError("No traces")
         print(json.dumps(report, indent=2))
