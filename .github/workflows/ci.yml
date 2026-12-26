@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest -v
+      - run: python3 outcome_lab.py --lang tr > /dev/null
+      - run: python3 outcome_lab.py --lang en > /dev/null
+      - run: python3 policy_lab.py > /dev/null
+      - run: python3 policy_lab.py policy-cases.jsonl > /dev/null
